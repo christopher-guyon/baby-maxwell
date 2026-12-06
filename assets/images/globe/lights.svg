@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254">
+<style>
+@keyframes glow{0%,100%{opacity:.46}34%{opacity:.94}48%{opacity:.77}69%{opacity:1}}
+@keyframes moonlight{0%,100%{opacity:.58}50%{opacity:1}}
+g{animation:glow 4.7s ease-in-out infinite}
+#moon{animation:moonlight 7s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){g,#moon{animation:none}}
+</style>
+<defs>
+<radialGradient id="amber"><stop stop-color="#fff1b2" stop-opacity=".95"/><stop offset=".32" stop-color="#ffb33d" stop-opacity=".61"/><stop offset="1" stop-color="#ff9536" stop-opacity="0"/></radialGradient>
+<radialGradient id="pearl"><stop stop-color="#fff2bd" stop-opacity=".74"/><stop offset=".42" stop-color="#ffe7ae" stop-opacity=".37"/><stop offset="1" stop-color="#ffedbf" stop-opacity="0"/></radialGradient>
+</defs>
+<g id="moon" fill="url(#pearl)"><circle cx="830" cy="194" r="170"/><circle cx="866" cy="213" r="77"/></g>
+<g fill="url(#amber)" style="animation-duration:4.7s;animation-delay:-0s"><circle cx="410" cy="674" r="102"/><circle cx="410" cy="584" r="51"/><circle cx="340" cy="682" r="27"/></g>
+<g fill="url(#amber)" style="animation-duration:3.9s;animation-delay:-1.54s"><circle cx="737" cy="618" r="58"/><circle cx="735" cy="584" r="24"/><circle cx="660" cy="622" r="42"/></g>
+<g fill="url(#amber)" style="animation-duration:5.8s;animation-delay:-3.08s"><circle cx="930" cy="702" r="76"/><circle cx="930" cy="653" r="36"/><circle cx="897" cy="700" r="33"/><circle cx="965" cy="700" r="33"/><circle cx="1013" cy="709" r="26"/></g></svg>

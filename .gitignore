@@ -1,0 +1,11 @@
+# Kept off GitHub on purpose (README, section 1)
+backend/
+.claude/
+*.wav
+
+# Clutter from Windows, macOS and Google Drive
+desktop.ini
+Thumbs.db
+.DS_Store
+.tmp.drivedownload/
+.tmp.driveupload/
