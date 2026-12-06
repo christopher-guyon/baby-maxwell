@@ -19,7 +19,7 @@ window.SHOWER_CONFIG = {
   maxPartySize: 6,
 
   // The Google Apps Script web app address, ending in /exec (README, step 5).
-  rsvpEndpoint: '',
+  rsvpEndpoint: 'https://script.google.com/macros/s/AKfycbzoHsd7tcSBTLs0FaOVH2IXla1QdQSbYn8k-RjqTejjuAnD7AHeSMq1wtofyNZa5kEMpQ/exec',
 
   // Who guests text with questions.
   contactName: 'Erika',

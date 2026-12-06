@@ -46,8 +46,8 @@ On GitHub you can also edit a file in the browser (pencil icon) and commit it to
 
 ## 4. Preview on your computer
 
-Run `python -m http.server 5510` in this folder and open http://localhost:5510/. While the RSVP address is empty,
-replies sent from your own computer aren't saved; the page says so.
+Run `python -m http.server 5510` in this folder and open http://localhost:5510/. The RSVP form there sends replies to
+the real Sheet, so delete any test replies afterwards.
 
 ## 5. Turn on RSVPs (about 15 minutes, in your Google account)
 
