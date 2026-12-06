@@ -82,6 +82,7 @@
     const bears = $('.bears', globe);
     const field = $('.field', globe);
     const glass = $('.glass', globe);
+    const shine = $('.shine-light', globe);
     const IDLE = 340;  // flakes always falling
     const BURST = 210; // extra flakes after a tap
     const rand = Math.random;
@@ -138,7 +139,9 @@
       camera.style.transform = `translate(${-x * 0.75}%, ${-y * 0.54}%) scale(${zoom})`;
       bears.style.transform = `translate(${-x * 1.35}%, ${-y * 0.78}%)`;
       field.style.transform = `translate(${-x * 0.44}%, ${-y * 0.25}%)`;
-      glass.style.transform = `translate(${x * 0.52}%, ${y * 0.26}%)`;
+      // Light on the glass slides the other way, the glint further than the painted highlight.
+      glass.style.transform = `translate(${x * 2.2}%, ${y * 1.6}%)`;
+      shine.style.translate = `${x * 5}% ${y * 4}%`;
 
       ctx.clearRect(0, 0, 900, 900);
       ctx.save();

@@ -1,6 +1,6 @@
 /* Baby Maxwell's shower: a cover (the snow globe and the name), then three cards:
    when and where, what to bring, and the RSVP.
-   Navy #183450 · blue #285078 · gold #ac772f · cream #fff7ec */
+   Navy #183450 · blue #285078 · gold #ac772f · cream #fff7ec · paper #fcf2e7 */
 
 /* Gelasio matches Georgia's letter sizes. Phones without Georgia (Android) use it instead;
    everyone else never downloads it. License: assets/fonts/OFL.txt */
@@ -42,7 +42,9 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: #fff7ec url("../assets/images/paper.webp");
+  /* The flat color is the paper's average (also theme-color in index.html). Phones paint it, without the
+     texture, behind their top and bottom bars and when the page bounces, so it has to match the paper. */
+  background: #fcf2e7 url("../assets/images/paper.webp");
   color: var(--ink);
   font: 17px/1.6 var(--serif);
   text-align: center;
@@ -111,7 +113,22 @@ a { color: inherit; }
 }
 .lights { mix-blend-mode: screen; }
 .bears { filter: drop-shadow(0 2px 1px #3e639230); }
-.glass { mix-blend-mode: screen; opacity: .48; }
+/* Light on the glass: the painted highlight and a softer glint. They slide over the curve as the globe
+   turns (main.js), the way reflections do, and stop at the rim. */
+.shine {
+  -webkit-clip-path: circle(46.6% at 50% 49.2%);
+  clip-path: circle(46.6% at 50% 49.2%);
+  mix-blend-mode: screen;
+}
+.shine > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.glass { opacity: .48; will-change: transform; }
+.shine-light {
+  rotate: -35deg; /* drawn along the top, then turned to sit under the painted highlight */
+  will-change: translate;
+  background:
+    radial-gradient(1.5% 1.5% at 64% 18.5%, #fff, rgb(255 255 255 / .5) 45%, rgb(255 255 255 / 0)),
+    radial-gradient(14% 4.6% at 55% 18%, rgb(255 255 255 / .5), rgb(255 255 255 / .16) 55%, rgb(255 255 255 / 0));
+}
 .hint { margin-top: 10px; font-size: 13.5px; font-style: italic; color: var(--muted); }
 
 .script { display: block; width: min(94%, 600px); height: auto; margin: clamp(20px, 5vw, 32px) auto 0; }
@@ -177,6 +194,11 @@ a.button:hover, .registry:hover .button { border-color: var(--gold); background:
 .registry .icon { background: #fff; }
 .registry .qr { display: none; }
 .registry .button { grid-column: 2; justify-self: start; margin-top: 12px; }
+
+/* where to ship gifts, right under the registry */
+.ship { margin-top: 20px; line-height: 1.5; text-wrap: balance; }
+.ship p { font-size: 15px; font-style: italic; color: var(--muted); }
+.ship address { margin-top: 4px; font-size: 17px; font-style: normal; color: var(--navy); }
 
 /* ---------- RSVP ---------- */
 .rsvp-form { max-width: 440px; margin: 0 auto; text-align: left; }
@@ -296,6 +318,7 @@ footer a { color: var(--navy); white-space: nowrap; text-decoration-color: #c89d
   .registry .icon { display: none; }
   .registry .qr { display: block; width: 84px; height: 84px; border-radius: 8px; box-shadow: 0 0 0 1px rgb(172 119 47 / .3); }
   .registry .button { grid-column: 3; margin-top: 0; }
+  .ship p { font-size: 16px; }
 }
 
 /* ---------- Phones ---------- */

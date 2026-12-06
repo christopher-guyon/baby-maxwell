@@ -2,7 +2,8 @@
 
 The invitation: **https://christopher-guyon.github.io/baby-maxwell/**
 
-One page: the snow globe, the party details, the Babylist registry, a soft soundtrack with a mute button, and an RSVP form.
+One page: the snow globe, the party details, the Babylist registry and where to send gifts, a soft soundtrack with a mute
+button, and an RSVP form.
 Each reply is one person: yes or no, their name, and an optional email and note. Replies go into a private Google
 Sheet and the parents get an email for every reply. Guests who give an email get a confirmation with a private link
 to change their answer; the others are told to text Erika.
@@ -24,18 +25,19 @@ Plain HTML, CSS and JavaScript, hosted free on GitHub Pages. Nothing to install.
 | `assets/baby-shower.ics` | The calendar file behind *Add to calendar*. |
 | `.nojekyll` | Tells GitHub Pages to publish the files exactly as they are. |
 | `backend/Code.gs` | The part that saves replies and sends the emails. It runs inside the Google Sheet. **It is kept off GitHub** (see `.gitignore`); the copy lives in this folder on your computer. |
+| `originals/` | Your full-size picture files, before they were made smaller for the page. Kept off GitHub. |
 
 **Public or private?** Everything on GitHub is public, so nothing private goes there. Guest replies live only in the
 Google Sheet. The parents' email addresses live only in `backend/Code.gs` (on your computer and in the Sheet's
 script), and the key that signs the private links only in the script's Script Properties. The page asks search
-engines not to list it.
+engines not to list it. The gift address under the registry is on the page, so it is public like the rest of it.
 
 ## 2. Before you send the link
 
 One detail is still the one from the first draft: the RSVP deadline, **January 23**. If it's different, tell Claude
 the real date.
 
-To change any detail later (date, time, place, who guests text), tell Claude. It changes every place the detail
+To change any detail later (date, time, place, who guests text, the gift address), tell Claude. It changes every place the detail
 appears (`js/config.js`, `index.html`, `assets/baby-shower.ics`, `backend/Code.gs`) and publishes the update. To do
 it yourself, change `js/config.js` and the `CONFIG` block at the top of `backend/Code.gs`, then ask Claude to update
 the calendar file and the link-preview text.
@@ -74,7 +76,8 @@ the real Sheet, so delete any test replies afterwards.
 
 **When `Code.gs` changes later:** paste the new version, save, then **Deploy → Manage deployments** → pencil icon →
 *Version:* **New version** → **Deploy**. The `/exec` address stays the same. (**New deployment** makes a new address
-instead; then `rsvpEndpoint` in `js/config.js` has to change too.)
+instead; then `rsvpEndpoint` in `js/config.js` has to change too.) To check which copy is live, open the `/exec`
+address in a browser: it shows the `version` written near the top of `Code.gs`.
 
 ## 6. Invitations and personal links (optional)
 
@@ -114,8 +117,11 @@ Use your own email addresses. After each step, look at the **RSVPs** tab, the **
   replies are still saved; only the emails are skipped.
 - **Music** starts with the guest's first tap, because phones and browsers block sound until then. The button in the
   top corner mutes it, and the page remembers.
-- **Tilt:** on phones and tablets the scene in the globe turns as the phone tilts, and the snow drifts downhill.
-  iPhones and iPads ask permission first, the first time a guest taps the globe (*Allow*). Android doesn't ask.
+- **Tilt:** on phones and tablets the scene in the globe turns as the phone tilts, the light on the glass slides the
+  other way, and the snow drifts downhill. iPhones and iPads ask permission first, the first time a guest taps the
+  globe (*Allow*). Android doesn't ask.
+- **Sending an RSVP takes a few seconds:** Google saves the reply and sends the emails before the page hears back.
+  The page wakes the script up as soon as a guest starts the form, so it's ready by the time they press Send.
 - **Editing replies by hand** in the RSVPs tab is fine. Don't rename or reorder its columns. Three columns from the
   first version of the form (party size, guest names, dietary) stay hidden on purpose, so nothing else moves.
 - **Safety built in:** each reply is saved once even if a guest taps twice or their connection drops; replies are

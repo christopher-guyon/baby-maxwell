@@ -76,7 +76,21 @@
   };
 
   /* ---------- Talking to the Google Sheet ---------- */
+  // Google's script is slow to start after a quiet spell, so it is woken up while the guest fills in the form.
+  // The answer to this knock is never read: only post() below says whether a reply was saved.
+  let woken = 0;
+  const wake = () => {
+    if (!endpoint || Date.now() - woken < 120000) return;
+    woken = Date.now();
+    try {
+      const url = new URL(endpoint);
+      url.searchParams.set('warm', '1');
+      fetch(url, { mode: 'no-cors', credentials: 'omit', cache: 'no-store' }).catch(() => {});
+    } catch { /* a broken address shows up when the guest presses Send */ }
+  };
+
   const post = async (data) => {
+    woken = Date.now();
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(), 30000);
     try {
@@ -327,6 +341,8 @@
   }));
   form.addEventListener('input', newRequest);
   form.addEventListener('change', newRequest);
+  form.addEventListener('focusin', wake);
+  form.addEventListener('pointerdown', wake);
   window.addEventListener('hashchange', openFromLink);
   newRequest();
   openFromLink();

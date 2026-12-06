@@ -1,6 +1,7 @@
 # Kept off GitHub on purpose (README, section 1)
 backend/
 .claude/
+originals/
 *.wav
 
 # Clutter from Windows, macOS and Google Drive
