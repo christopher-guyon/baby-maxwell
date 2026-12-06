@@ -18,7 +18,7 @@ window.SHOWER_CONFIG = {
   rsvpDeadline: '2027-01-23',
 
   // The Google Apps Script web app address, ending in /exec (README, step 5).
-  rsvpEndpoint: 'https://script.google.com/macros/s/AKfycbzoHsd7tcSBTLs0FaOVH2IXla1QdQSbYn8k-RjqTejjuAnD7AHeSMq1wtofyNZa5kEMpQ/exec',
+  rsvpEndpoint: 'https://script.google.com/macros/s/AKfycbxZULXxFs8KwPa0CiISf0aX_sl96JkcBPUdDHqGDTgiHMG5Cmps8OtBp6riKnfBJsbu/exec',
 
   // Who guests text with questions.
   contactName: 'Erika',

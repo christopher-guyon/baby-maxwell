@@ -73,7 +73,8 @@ the real Sheet, so delete any test replies afterwards.
 7. **Share the Sheet with Erika:** **Share** → her email → *Editor*. Leave *General access* on *Restricted*.
 
 **When `Code.gs` changes later:** paste the new version, save, then **Deploy → Manage deployments** → pencil icon →
-*Version:* **New version** → **Deploy**. The `/exec` address stays the same.
+*Version:* **New version** → **Deploy**. The `/exec` address stays the same. (**New deployment** makes a new address
+instead; then `rsvpEndpoint` in `js/config.js` has to change too.)
 
 ## 6. Invitations and personal links (optional)
 
