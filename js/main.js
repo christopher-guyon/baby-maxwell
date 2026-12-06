@@ -24,13 +24,16 @@
     const b = clock(end);
     return a.ap === b.ap ? `${a.t}–${b.t} ${b.ap}` : `${a.t} ${a.ap}–${b.t} ${b.ap}`;
   };
+  const glue = (text) => text.replace(/ /g, '\u00a0'); // words that must stay on one line
   const words = {
     babyName: C.babyName,
-    date: valid(start) && new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(start),
-    time: valid(start) && valid(end) && timeRange(),
+    // "Saturday, February 6, 2027" may break only after the weekday; "1\u20134 PM" never breaks.
+    date: valid(start) && new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+      .format(start).replace(/, (.*)/, (_, rest) => `, ${glue(rest)}`),
+    time: valid(start) && valid(end) && glue(timeRange()),
     venueName: C.venueName,
     // A long address breaks only after a comma: "21311 Telegraph Rd," / "Brownstown Township, MI 48183".
-    venueAddress: C.venueAddress && C.venueAddress.split(', ').map((part) => part.replace(/ /g, '\u00a0')).join(', '),
+    venueAddress: C.venueAddress && C.venueAddress.split(', ').map(glue).join(', '),
     deadline: valid(deadline) && new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric' }).format(deadline),
   };
   Object.entries(words).forEach(([key, text]) => {
@@ -43,7 +46,7 @@
     const digits = C.contactPhone.replace(/\D/g, '');
     const link = document.createElement('a');
     link.href = `sms:${digits.length === 10 ? '+1' + digits : '+' + digits}`;
-    link.textContent = C.contactPhone.replace(/ /g, '\u00a0');
+    link.textContent = glue(C.contactPhone);
     contact.replaceChildren(`${C.contactName} at `, link);
   }
 

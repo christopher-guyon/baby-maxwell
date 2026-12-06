@@ -3,8 +3,9 @@
 The invitation: **https://christopher-guyon.github.io/baby-maxwell/**
 
 One page: the snow globe, the party details, the Babylist registry, a soft soundtrack with a mute button, and an RSVP form.
-Replies go into a private Google Sheet. The parents get an email for every reply, and each guest gets a confirmation
-with a private link to change their answer.
+Each reply is one person: yes or no, their name, and an optional email and note. Replies go into a private Google
+Sheet and the parents get an email for every reply. Guests who give an email get a confirmation with a private link
+to change their answer; the others are told to text Erika.
 
 Plain HTML, CSS and JavaScript, hosted free on GitHub Pages. Nothing to install.
 
@@ -14,7 +15,7 @@ Plain HTML, CSS and JavaScript, hosted free on GitHub Pages. Nothing to install.
 | --- | --- |
 | `index.html` | The page. |
 | `css/styles.css` | Colors, fonts and layout. |
-| `js/config.js` | **The settings**: names, date and time, place, RSVP deadline, largest party, who guests text, and the RSVP address. |
+| `js/config.js` | **The settings**: names, date and time, place, RSVP deadline, who guests text, and the RSVP address. |
 | `js/main.js` | Fills in the words from `config.js`; the calendar and map links; the snow globe; the music. |
 | `js/rsvp.js` | The RSVP form. |
 | `assets/images/` | The globe layers, title script, QR code, icons and the link-preview picture (`share.jpg`). |
@@ -83,23 +84,23 @@ The **Guest List** tab tracks who hasn't replied yet.
 3. The **Personal link** column now has a link for each household. When they reply through it, or with the email
    on their row, their **Status** fills in by itself.
 
-The **Dashboard** counts invitations sent, households responded, confirmed attendees, declined households,
-households awaiting a response, the response percentage and dietary restrictions reported.
+The **Dashboard** counts invitations sent, replies received, confirmed attendees (one per yes), declines,
+households awaiting a response and the response percentage.
 
 ## 7. Test before you send the link
 
 Use your own email addresses. After each step, look at the **RSVPs** tab, the **Dashboard** and your inbox.
 
-1. **New reply:** *Joyfully accept*, 2 attending, one guest name. You see the thank-you and a burst of snow. One row
-   appears; you get the confirmation and the parent notice (*Baby Maxwell RSVP — Your Name (2 attending)*).
-   Dashboard: 1 responded, 2 confirmed.
+1. **New reply:** *Joyfully accept* with your email. You see the thank-you and a burst of snow. One row appears; you
+   get the confirmation and the parent notice (*Baby Maxwell RSVP — Your Name (attending)*).
+   Dashboard: 1 reply, 1 confirmed.
 2. **Update:** open **View or change your RSVP** in the confirmation. The form opens filled in, titled
-   *Update your RSVP*. Change to *Regretfully decline* and save. The same row changes to Declined, 0; you get
+   *Update your RSVP*. Change to *Regretfully decline* and save. The same row changes to Declined; you get
    *Baby Maxwell RSVP updated — Your Name (declined)*. Dashboard: 0 confirmed, 1 declined.
 3. **Duplicate:** on another phone or browser, reply again with the same email. The page says you've already
    replied and emails the private link again. Still one row.
-4. **Decline:** reply with a second email and *Regretfully decline*. You see *Thank you for letting us know.*
-   The row shows Declined, 0.
+4. **No email:** reply with another name, no email, and *Regretfully decline*. You see *Thank you for letting us
+   know.* and a line to text Erika if anything changes. A second row appears; only the parent notice is sent.
 5. **Headcount:** add three households to the Guest List and reply once through one household's personal link.
    Its Status changes; the Dashboard shows 2 awaiting and 33%.
 6. Delete the test rows on **RSVPs** and the Guest List. (RSVP numbers keep counting up; that's on purpose, so an old
@@ -108,11 +109,12 @@ Use your own email addresses. After each step, look at the **RSVPs** tab, the **
 ## 8. Good to know
 
 - **Email limit:** a personal Google account can send emails to about 100 people a day from a script. Each reply
-  uses 1 + the number of parent addresses (3 with two parents), so about 30 replies a day. Past that, replies are
-  still saved; only the emails are skipped.
+  uses up to 3 (the guest, if they gave an email, and the two parents), so about 30 replies a day. Past that,
+  replies are still saved; only the emails are skipped.
 - **Music** starts with the guest's first tap, because phones and browsers block sound until then. The button in the
   top corner mutes it, and the page remembers.
-- **Editing replies by hand** in the RSVPs tab is fine. Don't rename or reorder its columns.
+- **Editing replies by hand** in the RSVPs tab is fine. Don't rename or reorder its columns. Three columns from the
+  first version of the form (party size, guest names, dietary) stay hidden on purpose, so nothing else moves.
 - **Safety built in:** each reply is saved once even if a guest taps twice or their connection drops; replies are
   saved one at a time; a hidden spam trap and rate limits stop robots; text that looks like a spreadsheet formula
   is stored as plain text; private links are signed and can't be guessed.

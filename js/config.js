@@ -16,7 +16,6 @@ window.SHOWER_CONFIG = {
   venuePlaceId: 'ChIJKx4ndHFHO4gRLc4fqM-a8_k',
 
   rsvpDeadline: '2027-01-23',
-  maxPartySize: 6,
 
   // The Google Apps Script web app address, ending in /exec (README, step 5).
   rsvpEndpoint: 'https://script.google.com/macros/s/AKfycbzoHsd7tcSBTLs0FaOVH2IXla1QdQSbYn8k-RjqTejjuAnD7AHeSMq1wtofyNZa5kEMpQ/exec',

@@ -1,4 +1,5 @@
 /* The RSVP form. Replies go to the Google Sheet through Google Apps Script (README, step 5).
+   Each reply is one person: yes or no, their name, an email address if they want a confirmation, and a note.
    Each confirmation email has a private link (…/#edit=…) that opens this page with the reply filled in. */
 (() => {
   'use strict';
@@ -8,7 +9,6 @@
   const C = window.SHOWER_CONFIG || {};
   const $ = (sel, root = document) => root.querySelector(sel);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const MAX = Math.min(12, Math.max(1, parseInt(C.maxPartySize, 10) || 6));
   const endpoint = String(C.rsvpEndpoint || '').trim();
   const onThisComputer = location.protocol === 'file:'
     || /^(localhost|127\.0\.0\.1|\[::1\])$|\.(localhost|local)$/.test(location.hostname);
@@ -20,15 +20,10 @@
   const heading = $('[data-rsvp-title]', section);
   const sub = $('[data-rsvp-sub]', section);
   const note = $('[data-form-note]', form);
+  const radios = [...form.querySelectorAll('input[name="attendance"]')];
   const name = $('#rsvp-name', form);
   const email = $('#rsvp-email', form);
   const emailNote = $('#rsvp-email-note', form);
-  const radios = [...form.querySelectorAll('input[name="attendance"]')];
-  const reveal = $('[data-attending-fields]', form);
-  const party = $('#rsvp-party', form);
-  const guestBox = $('[data-guest-names]', form);
-  const guestList = $('[data-guest-list]', form);
-  const dietary = $('#rsvp-dietary', form);
   const message = $('#rsvp-message', form);
   const trap = $('#rsvp-website', form);
   const send = $('[data-send]', form);
@@ -45,8 +40,6 @@
   let token = '';        // the private key from the email link (or from the last save)
   let busy = false;
   let requestId = '';    // same answers sent twice = one reply, even if the first answer got lost
-  let settle = 0;
-  const remembered = []; // guest names typed so far, kept when the party size changes
 
   const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
   const choice = () => (radios.find((r) => r.checked) || {}).value || '';
@@ -59,45 +52,8 @@
     return /^[A-Za-z0-9_-]{1,40}$/.test(id) ? id : '';
   })();
 
-  /* ---------- Party size and guest names ---------- */
-  party.replaceChildren(...Array.from({ length: MAX }, (_, i) => new Option(String(i + 1))));
-
-  const guestInputs = () => [...guestList.querySelectorAll('input')];
-  const renderGuests = () => {
-    guestInputs().forEach((input, i) => { remembered[i] = input.value; });
-    const count = Math.max(0, (parseInt(party.value, 10) || 1) - 1);
-    while (guestList.children.length > count) guestList.lastElementChild.remove();
-    for (let i = guestList.children.length; i < count; i++) {
-      const row = document.createElement('div');
-      const label = document.createElement('label');
-      const input = document.createElement('input');
-      row.className = 'guest-row';
-      input.id = `rsvp-guest-${i + 2}`;
-      label.htmlFor = input.id;
-      label.textContent = `Guest ${i + 2}`;
-      input.type = 'text';
-      input.name = 'guest';
-      input.maxLength = 100;
-      input.autocomplete = 'off';
-      input.placeholder = 'First and last name';
-      input.setAttribute('autocapitalize', 'words');
-      input.value = remembered[i] || '';
-      row.append(label, input);
-      guestList.append(row);
-    }
-    guestBox.hidden = count === 0;
-  };
-
-  // "Joyfully accept" opens the party size, guest names and dietary questions.
-  const showAttending = (open) => {
-    clearTimeout(settle);
-    reveal.classList.remove('is-settled');
-    reveal.classList.toggle('is-open', open);
-    reveal.toggleAttribute('inert', !open);
-    if (open) settle = setTimeout(() => reveal.classList.add('is-settled'), reduced.matches ? 0 : 420);
-  };
-
   /* ---------- Checking answers ---------- */
+  const KEYS = ['attendance', 'name', 'email']; // in the order they appear on the page
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const setError = (key, text) => {
     const box = $(`#rsvp-${key}-error`, form);
@@ -108,11 +64,10 @@
   };
   const check = () => {
     const errors = {};
+    if (!choice()) errors.attendance = 'Please choose one.';
     if (clean(name.value).split(' ').length < 2) errors.name = 'Please add your first and last name.';
     const address = email.value.trim();
-    if (!address) errors.email = 'Please add your email address.';
-    else if (!EMAIL.test(address)) errors.email = 'Please check your email address.';
-    if (!choice()) errors.attendance = 'Please choose one.';
+    if (address && !EMAIL.test(address)) errors.email = 'Please check your email address.'; // optional, but it has to work
     return errors;
   };
   const say = (text, calm = false) => {
@@ -142,7 +97,7 @@
     send.disabled = on;
     send.classList.toggle('is-busy', on);
     form.setAttribute('aria-busy', String(on));
-    sendLabel.textContent = on ? 'Sending' : token ? 'Save changes' : 'Submit RSVP';
+    sendLabel.textContent = on ? 'Sending' : token ? 'Save changes' : 'Send RSVP';
   };
 
   // "Will you be joining us?" steps aside while the thank-you shows.
@@ -211,7 +166,8 @@
     if (!isPreview) {
       const to = document.createElement('span');
       to.textContent = address;
-      if (!emailed) thanksEmail.replaceChildren('Your reply is saved, but we couldn’t send the confirmation email just now.');
+      if (!address) thanksEmail.replaceChildren(`Need to change your answer later? Just ${askContact}.`);
+      else if (!emailed) thanksEmail.replaceChildren('Your reply is saved, but we couldn’t send the confirmation email just now.');
       else if (updated) thanksEmail.replaceChildren('We’ve emailed your updated details to ', to, '.');
       else thanksEmail.replaceChildren('We’ve emailed a confirmation to ', to, ', with a private link in case anything changes.');
     }
@@ -231,9 +187,8 @@
     if (busy) return;
     say('');
     const errors = check();
-    const keys = ['name', 'email', 'attendance'];
-    keys.forEach((key) => setError(key, errors[key]));
-    const first = keys.find((key) => errors[key]);
+    KEYS.forEach((key) => setError(key, errors[key]));
+    const first = KEYS.find((key) => errors[key]);
     if (first) {
       (first === 'attendance' ? radios[0] : $(`#rsvp-${first}`, form)).focus();
       return;
@@ -246,9 +201,6 @@
       name: clean(name.value),
       email: email.value.trim(),
       attendance: choice(),
-      partySize: going ? party.value : '0',
-      guests: JSON.stringify(going ? guestInputs().map((input) => clean(input.value)).filter(Boolean) : []),
-      dietary: going ? clean(dietary.value) : '',
       message: message.value.trim(),
       website: trap.value,
     };
@@ -280,7 +232,7 @@
     switch (reply.error) {
       case 'validation': {
         const fields = reply.fields || {};
-        keys.forEach((key) => { if (fields[key]) setError(key, fields[key]); });
+        KEYS.forEach((key) => { if (fields[key]) setError(key, fields[key]); });
         say(fields.other || 'Please check your answers above.');
         break;
       }
@@ -309,18 +261,11 @@
   /* ---------- Changing a reply ---------- */
   const fill = (r) => {
     const going = r.status !== 'declined';
+    radios.forEach((radio) => { radio.checked = radio.value === (going ? 'accept' : 'decline'); });
     name.value = r.name || '';
     email.value = r.email || '';
-    radios.forEach((radio) => { radio.checked = radio.value === (going ? 'accept' : 'decline'); });
-    party.value = String(Math.min(MAX, Math.max(1, parseInt(r.partySize, 10) || 1)));
-    guestList.replaceChildren();
-    remembered.length = 0;
-    (Array.isArray(r.guests) ? r.guests : []).forEach((guest, i) => { remembered[i] = String(guest); });
-    renderGuests();
-    dietary.value = r.dietary || '';
     message.value = r.message || '';
-    showAttending(going);
-    ['name', 'email', 'attendance'].forEach((key) => setError(key, ''));
+    KEYS.forEach((key) => setError(key, ''));
     say('');
     newRequest();
   };
@@ -371,16 +316,12 @@
     if (token) editing();
     say('');
     newRequest();
-    name.focus({ preventScroll: true });
+    (radios.find((r) => r.checked) || radios[0]).focus({ preventScroll: true });
     section.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'auto' : 'smooth' });
   });
 
   /* ---------- Start ---------- */
-  radios.forEach((radio) => radio.addEventListener('change', () => {
-    showAttending(choice() === 'accept');
-    setError('attendance', '');
-  }));
-  party.addEventListener('change', renderGuests);
+  radios.forEach((radio) => radio.addEventListener('change', () => setError('attendance', '')));
   [name, email].forEach((input) => input.addEventListener('input', () => {
     if (input.getAttribute('aria-invalid') === 'true') setError(input === name ? 'name' : 'email', '');
   }));
@@ -388,6 +329,5 @@
   form.addEventListener('change', newRequest);
   window.addEventListener('hashchange', openFromLink);
   newRequest();
-  renderGuests();
   openFromLink();
 })();
