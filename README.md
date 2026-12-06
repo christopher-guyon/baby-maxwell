@@ -25,21 +25,19 @@ Plain HTML, CSS and JavaScript, hosted free on GitHub Pages. Nothing to install.
 | `backend/Code.gs` | The part that saves replies and sends the emails. It runs inside the Google Sheet. **It is kept off GitHub** (see `.gitignore`); the copy lives in this folder on your computer. |
 
 **Public or private?** Everything on GitHub is public, so nothing private goes there. Guest replies live only in the
-Google Sheet. The parents' email addresses and the key that signs the private links live only in the script's
-Script Properties. The page asks search engines not to list it.
+Google Sheet. The parents' email addresses live only in `backend/Code.gs` (on your computer and in the Sheet's
+script), and the key that signs the private links only in the script's Script Properties. The page asks search
+engines not to list it.
 
 ## 2. Before you send the link
 
-Some details are still the ones from the first draft. Replace them with the real ones:
+One detail is still the one from the first draft: the RSVP deadline, **January 23**. If it's different, tell Claude
+the real date.
 
-- the phone number **(507) 555-0142** and **Emma**, who guests text with questions
-- the address **123 Evergreen Lane**
-- the RSVP deadline **January 23**
-
-The easiest way: tell Claude the real details. It changes every place they appear (`js/config.js`, `index.html`,
-`assets/baby-shower.ics`, `backend/Code.gs`) and publishes the update. To do it yourself, change `js/config.js`
-and the `CONFIG` block at the top of `backend/Code.gs`, then ask Claude to update the calendar file and the
-link-preview text.
+To change any detail later (date, time, place, who guests text), tell Claude. It changes every place the detail
+appears (`js/config.js`, `index.html`, `assets/baby-shower.ics`, `backend/Code.gs`) and publishes the update. To do
+it yourself, change `js/config.js` and the `CONFIG` block at the top of `backend/Code.gs`, then ask Claude to update
+the calendar file and the link-preview text.
 
 ## 3. How changes go live
 
@@ -63,15 +61,15 @@ replies sent from your own computer aren't saved; the page says so.
    The script can open only this one Sheet and send email as you.
    The Sheet now has three tabs, **Dashboard**, **RSVPs** and **Guest List**, and an **RSVP tools** menu
    (reload the Sheet if you don't see the menu).
-4. **Who gets the notices.** In the Sheet: **RSVP tools → Set parent notification emails…** and type Erika's and
-   Chris's addresses, separated by a comma. Until then, notices go only to you.
-5. **Put it online.** In Apps Script: **Deploy → New deployment** → gear icon → **Web app**.
+   The email for every RSVP goes to Erika and Chris: their addresses are already in the script. To change them:
+   **RSVP tools → Set parent notification emails…**
+4. **Put it online.** In Apps Script: **Deploy → New deployment** → gear icon → **Web app**.
    *Execute as:* **Me**. *Who has access:* **Anyone**. Press **Deploy**, then copy the **Web app URL** (it ends in `/exec`).
    "Anyone" lets guests' phones send a reply; it does not open the Sheet to anyone.
-6. **Connect the page.** Send the `/exec` address to Claude and ask it to connect the RSVP form, or paste it
+5. **Connect the page.** Send the `/exec` address to Claude and ask it to connect the RSVP form, or paste it
    between the quotes of `rsvpEndpoint` in `js/config.js` yourself and publish.
-7. **Test it** (section 7), then delete the test rows.
-8. **Share the Sheet with Erika:** **Share** → her email → *Editor*. Leave *General access* on *Restricted*.
+6. **Test it** (section 7), then delete the test rows.
+7. **Share the Sheet with Erika:** **Share** → her email → *Editor*. Leave *General access* on *Restricted*.
 
 **When `Code.gs` changes later:** paste the new version, save, then **Deploy → Manage deployments** → pencil icon →
 *Version:* **New version** → **Deploy**. The `/exec` address stays the same.

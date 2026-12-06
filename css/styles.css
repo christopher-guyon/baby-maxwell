@@ -99,6 +99,7 @@ h1 { font-size: clamp(41px, 10vw, 78px); line-height: 1.07; letter-spacing: -.04
 .date span::before { content: "  ·  "; white-space: pre; color: #99632c; }
 .venue, h2, h3 { font-style: italic; font-size: 1.27em; color: #285078; }
 .venue { margin-top: .5em; }
+.venue, .venue + p { text-wrap: balance; } /* a long name or address splits into even lines */
 
 .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 22px; margin-top: .35em; }
 .links a, .registry small, .again {

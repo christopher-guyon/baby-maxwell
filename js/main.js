@@ -9,7 +9,7 @@
   const valid = (d) => d instanceof Date && !Number.isNaN(d.getTime());
 
   /* ---------- 1. Words from config.js ---------- */
-  const tz = C.timeZone || 'America/Chicago';
+  const tz = C.timeZone || 'America/Detroit';
   const start = new Date(C.eventStart);
   const end = new Date(C.eventEnd);
   const deadline = new Date(`${C.rsvpDeadline}T12:00:00`);
@@ -29,7 +29,8 @@
     date: valid(start) && new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(start),
     time: valid(start) && valid(end) && timeRange(),
     venueName: C.venueName,
-    venueAddress: C.venueAddress,
+    // A long address breaks only after a comma: "21311 Telegraph Rd," / "Brownstown Township, MI 48183".
+    venueAddress: C.venueAddress && C.venueAddress.split(', ').map((part) => part.replace(/ /g, '\u00a0')).join(', '),
     deadline: valid(deadline) && new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric' }).format(deadline),
   };
   Object.entries(words).forEach(([key, text]) => {
@@ -42,7 +43,7 @@
     const digits = C.contactPhone.replace(/\D/g, '');
     const link = document.createElement('a');
     link.href = `sms:${digits.length === 10 ? '+1' + digits : '+' + digits}`;
-    link.textContent = C.contactPhone.replace(/ /g, ' ');
+    link.textContent = C.contactPhone.replace(/ /g, '\u00a0');
     contact.replaceChildren(`${C.contactName} at `, link);
   }
 
@@ -51,10 +52,12 @@
   const place = [C.venueName, C.venueAddress].filter(Boolean).join(', ');
   if (place) {
     const apple = /iPhone|iPad|iPod|Macintosh/i.test(ua);
+    const googleMaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`
+      + (C.venuePlaceId ? `&query_place_id=${encodeURIComponent(C.venuePlaceId)}` : '');
     $$('.map-link').forEach((a) => {
       a.href = apple
         ? `https://maps.apple.com/?q=${encodeURIComponent(C.venueName || place)}&address=${encodeURIComponent(C.venueAddress || '')}`
-        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+        : googleMaps;
     });
   }
   if (/Android/i.test(ua) && valid(start) && valid(end)) {
