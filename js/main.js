@@ -73,7 +73,7 @@
     $$('.calendar-link').forEach((a) => { a.href = google; a.target = '_blank'; a.rel = 'noopener'; });
   }
 
-  /* ---------- 3. Snow globe: drifting snow, tap or swipe for a flurry ---------- */
+  /* ---------- 3. Snow globe: drifting snow, tap or swipe for a flurry, tilt a phone to look around ---------- */
   // All positions are in a 900 × 900 scene that lines up with the globe pictures.
   const globe = $('.globe');
   if (globe) {
@@ -100,6 +100,9 @@
     let lookY = 0;
     let time = 0;
     let power = 0;
+    let tiltNow = null; // phones: how the phone is tilted, in degrees ({ side, pitch })
+    let rest = null;    // the tilt that counts as "straight on"
+    const TILT = 15;    // degrees of tilt for the full turn
 
     const shake = (push = 0) => {
       if (reduced.matches) return;
@@ -117,6 +120,14 @@
       const dt = Math.max(0, Math.min(0.04, (now - last) / 1000));
       last = now;
       power *= Math.exp(-dt * 1.3);
+      if (tiltNow && !down) {
+        rest = rest || { ...tiltNow };
+        const follow = 1 - Math.exp(-dt / 3); // "straight on" follows how the guest holds the phone, over a few seconds
+        rest.side += (tiltNow.side - rest.side) * follow;
+        rest.pitch += (tiltNow.pitch - rest.pitch) * follow;
+        targetX = clamp((tiltNow.side - rest.side) / TILT);
+        targetY = clamp((tiltNow.pitch - rest.pitch) / TILT);
+      }
       lookX += (targetX - lookX) * (1 - Math.exp(-dt * 5));
       lookY += (targetY - lookY) * (1 - Math.exp(-dt * 5));
       time += dt;
@@ -177,6 +188,27 @@
       targetX = 0;
       targetY = 0;
     }));
+
+    // Phones and tablets: tilting turns the scene, the way the mouse does on a computer.
+    const touch = matchMedia('(hover: none) and (pointer: coarse)');
+    addEventListener('deviceorientation', (e) => {
+      if (e.beta == null || e.gamma == null || !touch.matches) return;
+      const deg = Math.PI / 180;
+      const turn = ((screen.orientation ? screen.orientation.angle : window.orientation) || 0) * deg;
+      // Which way gravity pulls across the screen. Smooth however the phone is held (beta and gamma alone jump near upright).
+      const gx = Math.sin(e.gamma * deg) * Math.cos(e.beta * deg);
+      const gy = -Math.sin(e.beta * deg);
+      const gz = -Math.cos(e.gamma * deg) * Math.cos(e.beta * deg);
+      const across = gx * Math.cos(turn) - gy * Math.sin(turn);
+      const along = gx * Math.sin(turn) + gy * Math.cos(turn);
+      tiltNow = { side: Math.asin(clamp(across)) / deg, pitch: Math.atan2(gz, -along) / deg };
+    });
+    // iPhones and iPads ask before a page may read the tilt: the first tap on the globe asks.
+    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      globe.addEventListener('click', () => {
+        if (touch.matches && !reduced.matches) DeviceOrientationEvent.requestPermission().catch(() => {});
+      }, { once: true });
+    }
 
     // Only animate while the globe is on screen, and hold still for "reduce motion".
     const sync = () => {

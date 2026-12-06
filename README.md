@@ -114,6 +114,8 @@ Use your own email addresses. After each step, look at the **RSVPs** tab, the **
   replies are still saved; only the emails are skipped.
 - **Music** starts with the guest's first tap, because phones and browsers block sound until then. The button in the
   top corner mutes it, and the page remembers.
+- **Tilt:** on phones and tablets the scene in the globe turns as the phone tilts, and the snow drifts downhill.
+  iPhones and iPads ask permission first, the first time a guest taps the globe (*Allow*). Android doesn't ask.
 - **Editing replies by hand** in the RSVPs tab is fine. Don't rename or reorder its columns. Three columns from the
   first version of the form (party size, guest names, dietary) stay hidden on purpose, so nothing else moves.
 - **Safety built in:** each reply is saved once even if a guest taps twice or their connection drops; replies are
