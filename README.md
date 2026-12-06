@@ -34,10 +34,9 @@ engines not to list it. The gift address under the registry is on the page, so i
 
 ## 2. Before you send the link
 
-One detail is still the one from the first draft: the RSVP deadline, **January 23**. If it's different, tell Claude
-the real date.
+Send yourself a test reply first (section 7), and share the Sheet with Erika (section 5, step 7).
 
-To change any detail later (date, time, place, who guests text, the gift address), tell Claude. It changes every place the detail
+To change any detail later (date, time, place, RSVP deadline, who guests text, the gift address), tell Claude. It changes every place the detail
 appears (`js/config.js`, `index.html`, `assets/baby-shower.ics`, `backend/Code.gs`) and publishes the update. To do
 it yourself, change `js/config.js` and the `CONFIG` block at the top of `backend/Code.gs`, then ask Claude to update
 the calendar file and the link-preview text.
