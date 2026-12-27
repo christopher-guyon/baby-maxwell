@@ -1,5 +1,6 @@
 /* The RSVP form. Replies go to the Google Sheet through Google Apps Script (README, step 5).
-   Each reply is one person: yes or no, their name, an email address if they want a confirmation, and a note.
+   Each reply is one person: whether they hope to come, their name, an email address if they want a
+   confirmation, and a note.
    Each confirmation email has a private link (…/#edit=…) that opens this page with the reply filled in. */
 (() => {
   'use strict';
@@ -114,7 +115,7 @@
     sendLabel.textContent = on ? 'Sending' : token ? 'Save changes' : 'Send RSVP';
   };
 
-  // "Will you be joining us?" steps aside while the thank-you shows.
+  // "Hoping to join us?" steps aside while the thank-you shows.
   const showIntro = (on) => { [eyebrow, heading, sub].forEach((el) => { el.hidden = !on; }); };
 
   const editing = () => {
@@ -126,7 +127,7 @@
   };
 
   /* ---------- Thank you ---------- */
-  const snowBurst = () => {
+  const petalBurst = () => {
     if (reduced.matches) return;
     const canvas = document.createElement('canvas');
     canvas.className = 'snowfall';
@@ -139,11 +140,13 @@
     canvas.height = Math.round(h * scale);
     const ctx = canvas.getContext('2d');
     ctx.scale(scale, scale);
-    ctx.fillStyle = '#a9bfd8';
-    const flakes = Array.from({ length: 90 }, () => ({
+    // one petal: pointed at the stem, with a small notch at the tip
+    const petal = new Path2D('M-1.35 0C-.7-.95 .8-1.15 1.22-.3Q1.02 0 1.22 .3C.8 1.15-.7 .95-1.35 0Z');
+    const size = Math.min(2.4, Math.max(1, w / 600)); // on a laptop, phone-size petals look like specks
+    const petals = Array.from({ length: 90 }, () => ({
       x: Math.random() * w,
       y: h * (Math.random() * 1.05 - 0.45), // some already falling across the top half, the rest just above
-      r: 1.4 + Math.random() * 2.8,
+      r: (1.4 + Math.random() * 2.8) * size,
       fall: 55 + Math.random() * 95,
       sway: Math.random() * Math.PI * 2,
       alpha: 0.55 + Math.random() * 0.3,
@@ -157,13 +160,18 @@
       last = now;
       const fade = Math.min(1, t / 400, (LENGTH - t) / 1300);
       ctx.clearRect(0, 0, w, h);
-      flakes.forEach((f) => {
+      petals.forEach((f, i) => {
         f.y += f.fall * dt;
         f.x += Math.sin(now / 900 + f.sway) * 20 * dt;
+        const s = t / 1000;
+        ctx.save();
         ctx.globalAlpha = Math.max(0, f.alpha * fade);
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = ['#ffbac1', '#fffaf0', '#f39394', '#ffda9b', '#ffdfde'][i % 5];
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.sway + s * 0.87 + Math.sin(s * 1.6 + f.sway));
+        ctx.scale(f.r, f.r * (0.57 + 0.42 * Math.cos(s * 2 + f.sway))); // it tumbles, so it is wide, then thin
+        ctx.fill(petal);
+        ctx.restore();
       });
       if (t < LENGTH) requestAnimationFrame(step);
       else canvas.remove();
@@ -192,7 +200,7 @@
     thanks.hidden = false;
     thanksTitle.focus({ preventScroll: true });
     thanks.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' });
-    if (going) snowBurst();
+    if (going) petalBurst();
   };
 
   /* ---------- Sending ---------- */

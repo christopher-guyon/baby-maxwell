@@ -1,5 +1,6 @@
-/* Baby Maxwell's shower page: words from config.js, the calendar and map links,
-   the snow globe, and the music. The RSVP form lives in rsvp.js. */
+/* Baby Maxwell's page: words from config.js, the calendar and map links,
+   the garden globe, and the music.
+   The RSVP form lives in rsvp.js. */
 (() => {
   'use strict';
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -12,7 +13,6 @@
   const tz = C.timeZone || 'America/Detroit';
   const start = new Date(C.eventStart);
   const end = new Date(C.eventEnd);
-  const deadline = new Date(`${C.rsvpDeadline}T12:00:00`);
   const clock = (d) => {
     const p = {};
     new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' })
@@ -27,14 +27,13 @@
   const glue = (text) => text.replace(/ /g, '\u00a0'); // words that must stay on one line
   const words = {
     babyName: C.babyName,
-    // "Saturday, February 6, 2027" may break only after the weekday; "1\u20134 PM" never breaks.
+    // "Saturday, July 10, 2027" may break only after the weekday; "12\u20134 PM" never breaks.
     date: valid(start) && new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
       .format(start).replace(/, (.*)/, (_, rest) => `, ${glue(rest)}`),
     time: valid(start) && valid(end) && glue(timeRange()),
     venueName: C.venueName,
-    // A long address breaks only after a comma: "21311 Telegraph Rd," / "Brownstown Township, MI 48183".
+    // The address breaks only after a comma: "20688 Gudith Rd," / "Brownstown, MI 48183".
     venueAddress: C.venueAddress && C.venueAddress.split(', ').map(glue).join(', '),
-    deadline: valid(deadline) && new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric' }).format(deadline),
   };
   Object.entries(words).forEach(([key, text]) => {
     if (text) $$(`[data-fill="${key}"]`).forEach((el) => { el.textContent = text; });
@@ -52,28 +51,26 @@
 
   /* ---------- 2. Calendar and map links: open the app each phone prefers ---------- */
   const ua = navigator.userAgent;
-  const place = [C.venueName, C.venueAddress].filter(Boolean).join(', ');
-  if (place) {
-    const apple = /iPhone|iPad|iPod|Macintosh/i.test(ua);
-    const googleMaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`
-      + (C.venuePlaceId ? `&query_place_id=${encodeURIComponent(C.venuePlaceId)}` : '');
-    $$('.map-link').forEach((a) => {
-      a.href = apple
-        ? `https://maps.apple.com/?q=${encodeURIComponent(C.venueName || place)}&address=${encodeURIComponent(C.venueAddress || '')}`
-        : googleMaps;
-    });
+  if (C.venueAddress) {
+    const where = encodeURIComponent(C.venueAddress);
+    const map = /iPhone|iPad|iPod|Macintosh/i.test(ua)
+      ? `https://maps.apple.com/?q=${encodeURIComponent(C.venueName)}&address=${where}`
+      : `https://www.google.com/maps/search/?api=1&query=${where}`;
+    $$('.map-link').forEach((a) => { a.href = map; });
   }
+  // Android opens Google Calendar; everything else opens the calendar file.
   if (/Android/i.test(ua) && valid(start) && valid(end)) {
-    const utc = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    // Michigan's own clock time plus the time zone, so it is right wherever the guest's phone is.
+    const local = (iso) => iso.slice(0, 19).replace(/[-:]/g, ''); // '2027-07-10T12:00:00-04:00' becomes '20270710T120000'
     const google = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
-      + `&text=${encodeURIComponent(`Baby shower for Baby ${C.babyName}`)}`
-      + `&dates=${utc(start)}%2F${utc(end)}`
-      + `&location=${encodeURIComponent(place)}`
-      + `&details=${encodeURIComponent('Bring a pack of diapers for the raffle and a book for baby.')}`;
+      + `&text=${encodeURIComponent(`Baby ${C.babyName}’s celebration`)}`
+      + `&dates=${local(C.eventStart)}%2F${local(C.eventEnd)}&ctz=${encodeURIComponent(tz)}`
+      + `&location=${encodeURIComponent(C.venueAddress)}`
+      + `&details=${encodeURIComponent(`At ${C.venueName}. Instead of a card, bring a book for baby with a note inside.`)}`;
     $$('.calendar-link').forEach((a) => { a.href = google; a.target = '_blank'; a.rel = 'noopener'; });
   }
 
-  /* ---------- 3. Snow globe: drifting snow, tap or swipe for a flurry, tilt a phone to look around ---------- */
+  /* ---------- 3. Garden globe: drifting petals, tap or swipe for a flurry, tilt a phone to look around ---------- */
   // All positions are in a 900 × 900 scene that lines up with the globe pictures.
   const globe = $('.globe');
   if (globe) {
@@ -83,12 +80,12 @@
     const field = $('.field', globe);
     const glass = $('.glass', globe);
     const shine = $('.shine-light', globe);
-    const IDLE = 340;  // flakes always falling
-    const BURST = 210; // extra flakes after a tap
+    const IDLE = 35;  // petals always falling
+    const BURST = 68; // extra petals after a tap
     const rand = Math.random;
     const clamp = (n) => Math.max(-1, Math.min(1, n));
-    const snow = Array.from({ length: IDLE + BURST }, (_, i) => ({
-      x: rand() * 900, y: rand() * 790, r: 1.15 + rand() ** 1.6 * 4.3, phase: i * 3.87, vx: 0, vy: 0,
+    const petals = Array.from({ length: IDLE + BURST }, (_, i) => ({
+      x: rand() * 900, y: rand() * 790, r: 3 + rand() * 5, phase: i * 3.87, vx: 0, vy: 0,
     }));
     let last = 0;
     let frame = 0;
@@ -109,9 +106,9 @@
       if (reduced.matches) return;
       const fresh = power < 0.005;
       power = 1;
-      snow.forEach((f, i) => {
+      petals.forEach((f, i) => {
         const extra = i >= IDLE;
-        if (extra && fresh) f.y = -rand() * 130; // a fresh curtain of flakes from the top
+        if (extra && fresh) f.y = -rand() * 130; // a fresh curtain of petals from the top
         f.vx = (rand() - 0.5) * 68 + push * 0.24;
         f.vy = extra ? 310 + rand() * 200 : 90 + rand() * 135;
       });
@@ -152,19 +149,20 @@
       ctx.rect(0, 0, 900, 776); // above the stand
       ctx.clip();
       ctx.fillStyle = '#fff';
-      for (let i = 0; i < snow.length; i++) {
+      for (let i = 0; i < petals.length; i++) {
         if (i >= IDLE && power < 0.005) break;
-        const f = snow[i];
+        const f = petals[i];
         f.vx *= Math.exp(-dt * 1.8);
         f.vy *= Math.exp(-dt * 0.66);
-        f.x = (900 + f.x + dt * (f.vx + 17 * Math.sin(time * 1.1 + f.phase) + 10 * Math.sin(time * 0.62) + lookX * 20)) % 900;
-        f.y += dt * (f.vy + 19 + f.r * 12);
+        f.x = (900 + f.x + dt * (f.vx + 40 * Math.sin(time * 1.1 + f.phase) + 10 * Math.sin(time * 0.62) + lookX * 20)) % 900;
+        f.y += dt * (f.vy + 12 + f.r * 5);
         if (f.y >= 790) { f.y -= 790; f.x = rand() * 900; }
         if (f.y < 0) continue;
-        const alpha = i < IDLE ? 0.68 + f.r * 0.052 : Math.min(0.9, power * 30);
+        const alpha = i < IDLE ? 0.64 + f.r * 0.03 : Math.min(0.9, power * 30);
         ctx.globalAlpha = alpha * Math.min(1, Math.max(0, (772 - f.y) / 60));
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = ['#ffbac1','#fffaf0','#f39394','#ffda9b','#ffdfde'][i % 5];
+        ctx.ellipse(f.x, f.y, f.r * 1.3, f.r * (0.42 + 0.31 * Math.cos(time * 2 + f.phase)), f.phase + time * .87 + Math.sin(time * 1.6 + f.phase), 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -218,7 +216,7 @@
       cancelAnimationFrame(frame);
       if (reduced.matches) {
         lookX = lookY = targetX = targetY = power = 0;
-        paint(last); // one still frame of snow
+        paint(last); // one still frame of petals
         cancelAnimationFrame(frame);
       } else if (onScreen && !document.hidden) {
         frame = requestAnimationFrame(paint);
@@ -232,11 +230,11 @@
 
   /* ---------- 4. Music: starts with the guest's first tap; the button mutes it ---------- */
   // Phones and browsers block sound until someone taps, clicks or presses a key on the page.
+  // iPhones ignore a volume set here, so the song file has its own fade-in and its own soft level (README).
   const music = $('[data-music-audio]');
   const toggle = $('[data-music]');
   if (music && toggle) {
     const KEY = 'baby-maxwell-music';
-    const VOLUME = 0.6;
     let wanted = true; // guests who muted it before stay muted
     try { wanted = localStorage.getItem(KEY) !== 'off'; } catch { /* storage blocked */ }
     let resume = false;
@@ -258,11 +256,11 @@
       if (!started) return;
       started.then(() => {
         listen(false);
-        clearInterval(fade); // fade in over about two seconds
+        clearInterval(fade); // elsewhere, picking up mid-song fades in too, over about two seconds
         music.volume = 0;
         fade = setInterval(() => {
-          music.volume = Math.min(VOLUME, music.volume + VOLUME / 25);
-          if (music.volume >= VOLUME) clearInterval(fade);
+          music.volume = Math.min(1, music.volume + 0.04);
+          if (music.volume >= 1) clearInterval(fade);
         }, 80);
       }).catch(() => { /* not allowed yet: wait for the next tap */ });
     }

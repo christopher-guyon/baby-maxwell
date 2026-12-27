@@ -6,16 +6,13 @@ window.SHOWER_CONFIG = {
   motherName: 'Erika',
   fatherName: 'Chris',
 
-  // The party, in Michigan time. "-05:00" is Eastern Standard Time (winter).
-  eventStart: '2027-02-06T13:00:00-05:00',
-  eventEnd: '2027-02-06T16:00:00-05:00',
+  // The July celebration, in Michigan time ("-04:00" is Eastern Daylight Time, summer).
+  // The date and the address are also in index.html, the calendar file and the RSVP script (README, step 2).
+  eventStart: '2027-07-10T12:00:00-04:00',
+  eventEnd: '2027-07-10T16:00:00-04:00',
   timeZone: 'America/Detroit',
-  venueName: 'Brownstown Community Center',
-  venueAddress: '21311 Telegraph Rd, Brownstown Township, MI 48183',
-  // Google Maps' ID for the venue, so Directions opens exactly this place.
-  venuePlaceId: 'ChIJKx4ndHFHO4gRLc4fqM-a8_k',
-
-  rsvpDeadline: '2027-01-23',
+  venueName: 'Erika’s parents’ home',
+  venueAddress: '20688 Gudith Rd, Brownstown, MI 48183',
 
   // The Google Apps Script web app address, ending in /exec (README, step 5).
   rsvpEndpoint: 'https://script.google.com/macros/s/AKfycbxZULXxFs8KwPa0CiISf0aX_sl96JkcBPUdDHqGDTgiHMG5Cmps8OtBp6riKnfBJsbu/exec',
