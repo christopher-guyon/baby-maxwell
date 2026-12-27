@@ -79,16 +79,17 @@ a test without telling Chris. To see the thank-you screen without sending anythi
 - To change it: raise `VERSION`, paste it in, then **Deploy → Manage deployments → edit → New version**. Never
   **New deployment**, which changes the address. Open the `/exec` address to confirm the version.
 - Don't rename or reorder the columns on the RSVPs tab.
-- Real replies start at RSVP-004: the first three were tests.
+- Real replies start at RSVP-006. The first five were tests, and their rows are deleted.
 
 ## Where things stand (December 27, 2026)
 
 - **The July version is live**, published December 27: the site, and RSVP script `2026-12-27.2` (version 3 at the same
   `/exec` address).
-- **RSVP-003 in the live Sheet is a test** ("Test RSVP"), sent from the new page through the old script on December 27.
-  It counts as one guest until its row is deleted. Chris still has to say whether its email reached both inboxes.
-- No reply has gone through the new script in the live Sheet yet. It was tested against a stand-in Sheet: every kind of
-  reply, lost connections, private links and the emails.
+- **Chris is about to share the link with guests, so treat every new row in the Sheet as a real reply.** The Sheet was
+  empty on December 27.
+- The new script works in the live Sheet: it saved two test replies in about 3 seconds each, and Chris got the emails.
+- Neither test gave an email, so the guest confirmation and its private link have only been tested against a stand-in
+  Sheet, like lost connections and every other kind of reply.
 - The live Sheet's Dashboard keeps its older title and labels until Chris runs **RSVP tools → Set up or repair the
   tabs** there. Its counts are right either way, and replies aren't touched.
 - Measured: the alignment at 30 window sizes from 320 to 2560 px wide, and again with the Android font. iPhone Safari in
@@ -96,7 +97,7 @@ a test without telling Chris. To see the thank-you screen without sending anythi
 - Not tested: tilt and music on a real iPhone (the simulator can't play any MP3 in a web page), *Add to calendar* on a
   real Android phone, and whether *Directions* lands on the right house.
 - The full-size spring art is in `originals/baby-in-bloom/`, with the title that came off the page.
-- Ask Chris whether the Sheet has been shared with Erika.
+- The Sheet isn't shared with Erika yet (README section 5, step 7). Chris does that.
 
 ## Open items
 
